@@ -69,8 +69,8 @@ The application runs Spark in **local mode with 4 worker threads** (`local[4]`).
 Measured in the run:
 
 ```
-Time for 2 transformations :    ~4 ms | new Spark jobs started: 0
-Time for 1 action          :   ~25 ms | new Spark jobs started: 1
+Time for 2 transformations :   ~5 ms | new Spark jobs started: 0
+Time for 1 action          :  ~38 ms | new Spark jobs started: 1
 Type returned by transformation : MapPartitionsRDD
 Type returned by action         : String[]
 ```
