@@ -1,0 +1,186 @@
+
+==============================================================================
+  SPARK APPLICATION STARTED
+==============================================================================
+Spark version        : 4.1.0
+Master               : local[4]
+Default parallelism  : 4
+Spark UI             : http://LAPTOP-KVI318SJ:4040
+
+==============================================================================
+  TASK 2: Collection converted into RDD
+==============================================================================
+Number of Student objects : 24
+RDD partitions            : 4
+
+==============================================================================
+  TASK 3(a): Display all student records
+==============================================================================
+ID     Name                 Department   Sem    Marks
+------------------------------------------------------
+101    Aarav Sharma         CSE          5       88.5
+102    Priya Verma          CSE          5       72.0
+103    Rohan Gupta          ECE          3       65.5
+104    Ananya Singh         ECE          3       91.0
+105    Vikram Rao           MECH         7       58.0
+106    Sneha Iyer           IT           5       79.5
+107    Karan Mehta          CIVIL        1       69.0
+108    Isha Reddy           CSE          3       95.5
+109    Arjun Nair           IT           5       83.0
+110    Meera Joshi          MECH         7       76.5
+111    Siddharth Das        ECE          5       47.5
+112    Kavya Pillai         CIVIL        1       81.0
+113    Rahul Chauhan        CSE          7       68.0
+114    Diya Kapoor          IT           3       92.5
+115    Aditya Kulkarni      MECH         5       73.5
+116    Nisha Bansal         CIVIL        3       55.0
+117    Harsh Malhotra       ECE          7       86.0
+118    Pooja Saxena         CSE          1       77.0
+119    Yash Thakur          IT           7       61.5
+120    Tanvi Desai          MECH         3       89.0
+121    Manish Yadav         CIVIL        5       74.0
+122    Ritika Bose          ECE          1       80.5
+123    Varun Menon          CSE          5       63.0
+124    Simran Kaur          IT           1       87.5
+
+==============================================================================
+  TASK 3(b): Students who scored more than 75 marks
+==============================================================================
+ID     Name                 Department   Sem    Marks
+------------------------------------------------------
+108    Isha Reddy           CSE          3       95.5
+114    Diya Kapoor          IT           3       92.5
+104    Ananya Singh         ECE          3       91.0
+120    Tanvi Desai          MECH         3       89.0
+101    Aarav Sharma         CSE          5       88.5
+124    Simran Kaur          IT           1       87.5
+117    Harsh Malhotra       ECE          7       86.0
+109    Arjun Nair           IT           5       83.0
+112    Kavya Pillai         CIVIL        1       81.0
+122    Ritika Bose          ECE          1       80.5
+106    Sneha Iyer           IT           5       79.5
+118    Pooja Saxena         CSE          1       77.0
+110    Meera Joshi          MECH         7       76.5
+
+Total students with marks > 75 : 13
+
+==============================================================================
+  TASK 3(c): Total number of students in each department
+==============================================================================
+Department   Students
+---------------------
+CIVIL               4
+CSE                 6
+ECE                 5
+IT                  5
+MECH                4
+
+==============================================================================
+  TASK 3(d): Average marks of students
+==============================================================================
+Overall average marks : 75.60  (sum = 1814.5, count = 24)
+Cross-check (mean())  : 75.60
+
+Department-wise average marks:
+  CIVIL    : 69.75
+  CSE      : 77.33
+  ECE      : 74.10
+  IT       : 80.80
+  MECH     : 74.25
+
+==============================================================================
+  TASK 3(e): Student with the highest marks
+==============================================================================
+ID     Name                 Department   Sem    Marks
+------------------------------------------------------
+108    Isha Reddy           CSE          3       95.5
+
+Top 3 students (using takeOrdered):
+ID     Name                 Department   Sem    Marks
+------------------------------------------------------
+108    Isha Reddy           CSE          3       95.5
+114    Diya Kapoor          IT           3       92.5
+104    Ananya Singh         ECE          3       91.0
+
+==============================================================================
+  TASK 4: Transformations vs Actions
+==============================================================================
+Transformations used : filter(), map()   -> return a NEW RDD, nothing is computed
+Action used          : collect()         -> triggers a Spark job and returns data to driver
+Time for 2 transformations :    5.276 ms | new Spark jobs started: 0
+Time for 1 action          :   37.827 ms | new Spark jobs started: 1
+Type returned by transformation : MapPartitionsRDD
+Type returned by action         : String[] -> AARAV SHARMA, PRIYA VERMA, ISHA REDDY, RAHUL CHAUHAN, POOJA SAXENA, VARUN MENON
+
+ Category        | Operations used in this program
+ ----------------+-----------------------------------------------------------
+ Narrow transf.  | map, filter, mapValues, mapPartitionsWithIndex, glom
+ Wide transf.    | reduceByKey, sortByKey, sortBy (cause a shuffle -> new stage)
+ Actions         | collect, count, reduce, aggregate, mean, takeOrdered, countByKey
+
+==============================================================================
+  TASK 5: Lazy evaluation
+==============================================================================
+Step 1: Defined map -> filter -> map -> reduceByKey
+        Records evaluated so far      : 0   <- nothing executed yet (LAZY)
+        Jobs run so far by this chain : 0 (only the lineage/DAG is recorded)
+Step 2: Called ACTION collect()
+        Records evaluated now         : 24  <- whole chain executed in one pass
+        Highest marks (after +5 grace, >= 60) per department:
+          CIVIL  -> 86.0
+          CSE    -> 100.5
+          ECE    -> 96.0
+          IT     -> 97.5
+          MECH   -> 94.0
+Step 3: Called ACTION count() again on the same pipeline -> 5 groups
+        Records evaluated now         : 24  <- map stage was SKIPPED: Spark re-used the
+                                              shuffle files written by the previous job (see 'skipped' stages in UI)
+Step 4: Defined narrow chain map -> filter     : evaluated 0 records (lazy)
+        After 1st action count()             : evaluated 24 records
+        After 2nd action count()             : evaluated 48 records <- recomputed from lineage
+        cache() + 3rd count() (fills cache)  : evaluated 72 records
+        4th count() served from cache        : evaluated 72 records <- no recomputation
+
+==============================================================================
+  TASK 6: DAG (RDD lineage) of the implemented operations
+==============================================================================
+Lineage of deptCount (map -> reduceByKey -> sortByKey):
+(4) ShuffledRDD[11] at sortByKey at StudentAnalysis.scala:112 []
+ +-(4) ShuffledRDD[8] at reduceByKey at StudentAnalysis.scala:111 []
+    +-(4) MapPartitionsRDD[7] at map at StudentAnalysis.scala:110 []
+       |  studentRDD ParallelCollectionRDD[0] at parallelize at StudentAnalysis.scala:86 []
+       |      CachedPartitions: 4; MemorySize: 3.3 KiB; DiskSize: 0.0 B
+
+Lineage of lazy-evaluation pipeline (map -> filter -> map -> reduceByKey):
+(4) ShuffledRDD[27] at reduceByKey at StudentAnalysis.scala:183 []
+ +-(4) MapPartitionsRDD[26] at map at StudentAnalysis.scala:182 []
+    |  MapPartitionsRDD[25] at filter at StudentAnalysis.scala:181 []
+    |  MapPartitionsRDD[24] at map at StudentAnalysis.scala:180 []
+    |  studentRDD ParallelCollectionRDD[0] at parallelize at StudentAnalysis.scala:86 []
+    |      CachedPartitions: 4; MemorySize: 3.3 KiB; DiskSize: 0.0 B
+
+How to read it: each indentation level '+-' marks a SHUFFLE boundary, i.e. a new
+STAGE. Narrow operations (map/filter) are pipelined into the same stage; wide
+operations (reduceByKey/sortByKey) end a stage. The number in (n) is the
+partition count = number of tasks in that stage. The graphical DAG is visible in
+the Spark UI (Jobs -> job -> 'DAG Visualization').
+
+==============================================================================
+  TASK 7: Distribution of data and tasks across partitions
+==============================================================================
+Partitions of studentRDD : 4  -> 1 task per partition per stage
+  Partition 0 |  6 records | ids [101,102,103,104,105,106] | processed by Executor task launch worker for task 0.0 in stage 29.0 (TID 100)
+  Partition 1 |  6 records | ids [107,108,109,110,111,112] | processed by Executor task launch worker for task 1.0 in stage 29.0 (TID 101)
+  Partition 2 |  6 records | ids [113,114,115,116,117,118] | processed by Executor task launch worker for task 2.0 in stage 29.0 (TID 102)
+  Partition 3 |  6 records | ids [119,120,121,122,123,124] | processed by Executor task launch worker for task 3.0 in stage 29.0 (TID 103)
+
+After shuffle (reduceByKey with 3 partitions) keys are hash-partitioned:
+  Partition 0 -> MECH, CSE, CIVIL
+  Partition 1 -> IT, ECE
+  Partition 2 -> 
+
+CountByKey (action) per semester: Sem1=5, Sem3=6, Sem5=8, Sem7=5
+
+==============================================================================
+  APPLICATION FINISHED SUCCESSFULLY
+==============================================================================
